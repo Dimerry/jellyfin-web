@@ -29,6 +29,14 @@ import Switch from '@mui/material/Switch';
 
 const CONFIG_KEY = 'network';
 
+/**
+ * Fork-specific network fields that are not part of the upstream SDK model yet.
+ */
+type ForkNetworkConfiguration = NetworkConfiguration & {
+    OutboundProxy?: string
+    OutboundNoProxy?: string[]
+};
+
 export const action = async ({ request }: ActionFunctionArgs) => {
     const api = ServerConnections.getApi();
     if (!api) throw new Error('No Api instance available');
@@ -36,7 +44,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     const formData = await request.formData();
     const data = Object.fromEntries(formData);
 
-    const newConfig: NetworkConfiguration = {
+    const newConfig: ForkNetworkConfiguration = {
         BaseUrl: data.BaseUrl?.toString(),
         EnableHttps: data.EnableHttps?.toString() === 'on',
         RequireHttps: data.RequireHttps?.toString() === 'on',
@@ -83,7 +91,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 };
 
 export const Component = () => {
-    const { data: config, isPending, isError } = useNamedConfiguration<NetworkConfiguration>(CONFIG_KEY);
+    const { data: config, isPending, isError } = useNamedConfiguration<ForkNetworkConfiguration>(CONFIG_KEY);
     const navigation = useNavigation();
     const actionData = useActionData() as ActionData | undefined;
     const isSubmitting = navigation.state === 'submitting';

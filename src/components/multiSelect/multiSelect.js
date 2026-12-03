@@ -1,4 +1,5 @@
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-item-kind';
+import { getVideoApi } from '@jellyfin/sdk/lib/utils/api/video-api';
 
 import { AppFeature } from 'constants/appFeature';
 import { EventType } from 'constants/eventType';
@@ -649,7 +650,7 @@ function showMenuForSelectedItems(e) {
                                 dispatchNeedsRefresh(selectionContainers);
                                 break;
                             case 'groupvideos':
-                                combineVersions(apiClient, items);
+                                combineVersions(items);
                                 break;
                             case 'markplayed':
                                 items.forEach(itemId => {
@@ -709,8 +710,8 @@ function dispatchNeedsRefresh(containers) {
     Events.trigger(document, EventType.REFRESH_NEEDED);
 }
 
-function combineVersions(apiClient, selection) {
-    if (selection.length < 2) {
+async function combineVersions(ids) {
+    if (ids.length < 2) {
         alert({
             text: globalize.translate('PleaseSelectTwoItems')
         });
@@ -720,17 +721,13 @@ function combineVersions(apiClient, selection) {
 
     loading.show();
 
-    apiClient.ajax({
+    const api = ServerConnections.getApi();
+    await getVideoApi(api).mergeVersions({ ids });
 
-        type: 'POST',
-        url: apiClient.getUrl('Videos/MergeVersions', { Ids: selection.join(',') })
-
-    }).then(() => {
-        loading.hide();
-        const containers = getRefreshContainers(selectedElements);
-        hideSelections();
-        dispatchNeedsRefresh(containers);
-    });
+    loading.hide();
+    const containers = getRefreshContainers(selectedElements);
+    hideSelections();
+    dispatchNeedsRefresh(containers);
 }
 
 function showSelections(initialCard, addInitialCheck) {

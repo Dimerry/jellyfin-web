@@ -32,6 +32,14 @@ import SimpleAlert from 'components/SimpleAlert';
 
 const CONFIG_KEY = 'encoding';
 
+/**
+ * Fork-specific encoding fields that are not part of the upstream SDK model yet.
+ */
+type ForkEncodingOptions = EncodingOptions & {
+    VideoRateControlMode?: 'quality' | 'bitrate'
+    VideoQualityPreset?: 'highest' | 'high' | 'medium' | 'low' | 'lowest'
+};
+
 export const action = async ({ request }: ActionFunctionArgs) => {
     const api = ServerConnections.getApi();
     if (!api) throw new Error('No Api instance available');
@@ -51,8 +59,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 };
 
 export const Component = () => {
-    const { data: initialConfig, isPending, isError } = useNamedConfiguration<EncodingOptions>(CONFIG_KEY);
-    const [ config, setConfig ] = useState<EncodingOptions | null>(null);
+    const { data: initialConfig, isPending, isError } = useNamedConfiguration<ForkEncodingOptions>(CONFIG_KEY);
+    const [ config, setConfig ] = useState<ForkEncodingOptions | null>(null);
     const navigation = useNavigation();
     const actionData = useActionData() as ActionData | undefined;
     const submit = useSubmit();
